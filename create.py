@@ -1,10 +1,26 @@
 import os
 import shutil
+import sys
 from aocd import get_data
 
 YEAR = 2026
 
+def j(path):
+    return os.path.join('solutions', path)
+
+def download():
+    days = [x for x in os.listdir('solutions') if os.path.isdir(j(x)) and not '__pycache__' in x]
+    for day in days:
+        if not os.path.exists(os.path.join(j(day), 'input.txt')):
+            print('Downloading', day)
+            data = get_data(day=int(day.replace('day', '')), year=YEAR)
+            with open(os.path.join(j(day), 'input.txt'), 'w') as f:
+                f.write(data)
+
 if __name__ == '__main__':
+    if (len(sys.argv) > 1 and sys.argv[1] == "download"):
+        download()
+        exit()
     folders = os.listdir('solutions')
     newest_day = max([int(x.replace('day', '')) for x in folders if x.startswith('day')], default=0) + 1
 
